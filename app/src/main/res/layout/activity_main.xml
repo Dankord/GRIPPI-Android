@@ -110,14 +110,14 @@
                     android:textSize="18sp"
                     android:textStyle="bold" />
 
-                <!-- Reporting Officer -->
+                <!-- Reporting Officer, encoder is the value -->
                 <EditText
                     android:id="@+id/reportingOfficerInput"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
                     android:hint="Reporting Officer"
-                    android:text="Sample Officer"
+                    android:text="encoder"
                     android:enabled="false"
                     android:textColor="#FFFFFF"
                     android:textColorHint="#94A3B8" />

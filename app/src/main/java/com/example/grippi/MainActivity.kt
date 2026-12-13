@@ -62,10 +62,10 @@ class MainActivity : AppCompatActivity() {
     // Current form step
     private var currentStep = 1
 
-    // Temporary report storage
+    // Temporary report storage since database is not allowed
     private val reports = mutableListOf<CrimeReport>()
 
-    // Report ID counter
+    // Report ID Counter, this counts the number of the report made already (local)
     private var reportCounter = 1
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -75,41 +75,23 @@ class MainActivity : AppCompatActivity() {
         initializeViews()
         initializeDropdowns()
         initializeButtons()
-
         displayReports()
     }
 
-    // Connect XML components to Kotlin variables
+    // Connect XML components to Kotlin variables. (Justine)
+    //
+    // TASK:
+    // 1. Initialize all form sections.
+    // 2. Initialize all input fields and dropdowns (spinner)
+    // 3. Initialize all buttons and display components
+    // 4. Use findViewById() with the correct XML ids, this is needed for the other steps
     private fun initializeViews() {
-
+        // Example for this task is this, to initialize the views
         reportListSection = findViewById(R.id.reportListSection)
         reportFormSection = findViewById(R.id.reportFormSection)
-
-        informationSection = findViewById(R.id.informationSection)
-        classificationSection = findViewById(R.id.classificationSection)
-        locationSection = findViewById(R.id.locationSection)
-
-        reportingOfficerInput = findViewById(R.id.reportingOfficerInput)
-        stationSpinner = findViewById(R.id.stationSpinner)
-        incidentDateInput = findViewById(R.id.incidentDateInput)
-        incidentTimeInput = findViewById(R.id.incidentTimeInput)
-        incidentLevelSpinner = findViewById(R.id.incidentLevelSpinner)
-        descriptionInput = findViewById(R.id.descriptionInput)
-
-        crimeCategorySpinner = findViewById(R.id.crimeCategorySpinner)
-
-        crimeLocationInput = findViewById(R.id.crimeLocationInput)
-
-        addReportButton = findViewById(R.id.addReportButton)
-        backButton = findViewById(R.id.backButton)
-        nextButton = findViewById(R.id.nextButton)
-        exitFormButton = findViewById(R.id.exitFormButton)
-
-        stepIndicator = findViewById(R.id.stepIndicator)
-        reportContainer = findViewById(R.id.reportContainer)
     }
 
-    // Set up dropdown choices
+    // The initializeDropdown has already been implemented for the form
     private fun initializeDropdowns() {
 
         val stations = listOf(
@@ -188,6 +170,7 @@ class MainActivity : AppCompatActivity() {
         backButton.setOnClickListener {
             moveToPreviousStep()
         }
+
         exitFormButton.setOnClickListener {
             reportFormSection.visibility = View.GONE
             reportListSection.visibility = View.VISIBLE
@@ -236,7 +219,6 @@ class MainActivity : AppCompatActivity() {
 
     // Show the right form section
     private fun updateFormStep() {
-
         informationSection.visibility =
             if (currentStep == 1) View.VISIBLE else View.GONE
 
@@ -259,14 +241,13 @@ class MainActivity : AppCompatActivity() {
             if (currentStep == 3) "Submit Report" else "Next"
     }
 
-    // Validate the current form section
+    // Validate the current step if the fields are filled
     private fun validateCurrentStep(): Boolean {
 
         when (currentStep) {
 
             // Step 1: Information
             1 -> {
-
                 if (stationSpinner.selectedItemPosition == 0) {
                     Toast.makeText(
                         this,
@@ -327,172 +308,87 @@ class MainActivity : AppCompatActivity() {
         return true
     }
 
-    // Generate and submit the crime report
-
+    // Generate and submit the crime report (Cay)
+    // TASK:
+    // 1. Generate a unique report ID using reportCounter.
+    // 2. Retrieve all entered form information:
+    //    - Reporting Officer
+    //    - Station
+    //    - Category
+    //    - Crime Level
+    //    - Date
+    //    - Time
+    //    - Location
+    //    - Description
+    // 3. Create a CrimeReport object.
+    // 4. Add the object to the reports list.
+    // 5. Increment reportCounter.
+    // 6. Display a Toast: "Crime report successful."
+    // 7. Clear the form and refresh the report list.
+    // 8. Return to the report list after submission.
+    // 9. at the end of the function, do a visibility change where reportFormSection is View.Gone and reportListSection is View.Visible to navigate back to the list :)
     private fun submitReport() {
-
+        // use this for the reportId
         val reportId = "CR-DEMO-" +
                 reportCounter.toString().padStart(3, '0')
 
-        val report = CrimeReport(
-            reportId = reportId,
-            reportingOfficer = reportingOfficerInput.text.toString().trim(),
-            station = stationSpinner.selectedItem.toString(),
-            category = crimeCategorySpinner.selectedItem.toString(),
-            level = incidentLevelSpinner.selectedItem.toString(),
-            date = incidentDateInput.text.toString().trim(),
-            time = incidentTimeInput.text.toString().trim(),
-            location = crimeLocationInput.text.toString().trim(),
-            description = descriptionInput.text.toString().trim()
-        )
-
-        reports.add(report)
-        reportCounter++
-
-        Toast.makeText(
-            this,
-            "Crime report successfully generated!",
-            Toast.LENGTH_SHORT
-        ).show()
-
-        clearForm()
-        displayReports()
+//        Review this, need to do this in the end,
+//        clearForm()
+//        displayReports()
 
         reportFormSection.visibility = View.GONE
         reportListSection.visibility = View.VISIBLE
     }
 
 
-    // Display generated report cards
+    // Display generated report cards (Raf HAHAHAHAHAHAH)
+    // TASK:
+    // 1. Display each submitted CrimeReport as a card.
+    // 2. Initially show only:
+    //    - Report ID
+    //    - Incident Date
+    //    - Incident Time
+    // 3. Make each card clickable.
+    // 4. On click, reveal the complete report details.
+    // 5. On another click, hide the details again.
+    // 6. Display multiple reports as separate cards.
+    //
+    // Use the existing reports list and reportContainer.
+
+    // TIPS:
+    // - Use LinearLayout to create each card.
+    // - Use TextView to display the report information.
+    // - Use View.GONE to initially hide the full details.
+    // - Use View.VISIBLE to reveal the details when clicked.
+    // - Use setOnClickListener() to handle card clicks.
+    // - Use dp() for card padding and spacing.
+    // - Get the report information from the existing
+    //   reports list. Do not create another report list.
+
+    // REQUIREMENTS:
+    // 1. Clear the existing report cards before displaying the updated list.
+    // 2. Loop through the reports list. Each item represents  one submitted CrimeReport.
+    // 3. Create a card for every report.
+
 
     private fun displayReports() {
-
         reportContainer.removeAllViews()
 
         for (report in reports) {
-
-            // Main card shown
-            val reportCard = LinearLayout(this)
-            reportCard.orientation = LinearLayout.VERTICAL
-            reportCard.setPadding(
-                dp(16), dp(16), dp(16), dp(16)
-            )
-
-            reportCard.setBackgroundColor(
-                Color.rgb(8, 47, 73)
-            )
-
-            // Card spacing for the style
-            val cardParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            )
-
-            cardParams.bottomMargin = dp(12)
-            reportCard.layoutParams = cardParams
-
-            // Report ID
-            val reportIdText = TextView(this)
-            reportIdText.text = report.reportId
-            reportIdText.textSize = 16f
-            reportIdText.setTextColor(Color.WHITE)
-            reportIdText.setTypeface(null, android.graphics.Typeface.BOLD)
-
-            reportCard.addView(reportIdText)
-
-            // Date and time summary
-            val dateTimeText = TextView(this)
-            dateTimeText.text = "${report.date}  •  ${report.time}"
-            dateTimeText.textSize = 14f
-            dateTimeText.setTextColor(Color.LTGRAY)
-
-            val dateParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            )
-
-            dateParams.topMargin = dp(8)
-            dateTimeText.layoutParams = dateParams
-
-            reportCard.addView(dateTimeText)
-
-            // tap click whatever teller for the user
-            val tapText = TextView(this)
-            tapText.text = "Tap to view report details"
-            tapText.textSize = 12f
-            tapText.setTextColor(Color.rgb(148, 163, 184))
-
-            val tapParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            )
-
-            tapParams.topMargin = dp(8)
-            tapText.layoutParams = tapParams
-
-            reportCard.addView(tapText)
-
-            // Full report details (hidden firstly)
-            val detailsText = TextView(this)
-
-            detailsText.text = """
-            Reporting Officer: ${report.reportingOfficer}
-            Station: ${report.station}
-
-            Crime Category: ${report.category}
-            Crime Level: ${report.level}
-
-            Incident Date: ${report.date}
-            Incident Time: ${report.time}
-
-            Crime Location: ${report.location}
-
-            Incident Description:
-            ${report.description}
-        """.trimIndent()
-
-            detailsText.textSize = 14f
-            detailsText.setTextColor(Color.WHITE)
-            detailsText.visibility = View.GONE
-
-            val detailsParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            )
-
-            detailsParams.topMargin = dp(16)
-            detailsText.layoutParams = detailsParams
-
-            reportCard.addView(detailsText)
-
-            // Expand or collapse the card when cklicked
-            reportCard.setOnClickListener {
-
-                if (detailsText.visibility == View.GONE) {
-                    detailsText.visibility = View.VISIBLE
-                    tapText.text = "Tap to hide report details"
-                } else {
-                    detailsText.visibility = View.GONE
-                    tapText.text = "Tap to view report details"
-                }
-            }
-
-            reportCard.isClickable = true
-            reportCard.isFocusable = true
-
-            reportContainer.addView(reportCard)
+            // goodluck HAHAHAHAHAH
         }
     }
 
-    // Convert dp values into pixels
+
+    // Convert dp values into pixels, for extra info for your Raf, this converts dp into pixels so you can use this for consistent styling too
     private fun dp(value: Int): Int {
         return (value * resources.displayMetrics.density).toInt()
     }
 
 
-    // Clear form inputs after submission
+    // Clear form inputs after submission, pa review nito Cay paano mo iimplement sa code, this is just a way to clear the sections
     private fun clearForm() {
-        // Keep the prefilled reporting officer for the sample
+        // Keep the  reporting officer for the sample
         incidentDateInput.text.clear()
         incidentTimeInput.text.clear()
         descriptionInput.text.clear()
