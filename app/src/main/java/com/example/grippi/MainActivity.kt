@@ -398,14 +398,43 @@ class MainActivity : AppCompatActivity() {
     // 7. Clear the form and refresh the report list.
     // 8. Return to the report list after submission.
     // 9. at the end of the function, do a visibility change where reportFormSection is View.Gone and reportListSection is View.Visible to navigate back to the list :)
+
     private fun submitReport() {
-        // use this for the reportId
         val reportId = "CR-DEMO-" +
                 reportCounter.toString().padStart(3, '0')
 
-//        Review this, need to do this in the end,
-//        clearForm()
-//        displayReports()
+        val reportingOfficer = reportingOfficerInput.text.toString().trim()
+        val station = stationSpinner.selectedItem.toString()
+        val category = crimeCategorySpinner.selectedItem.toString()
+        val level = incidentLevelSpinner.selectedItem.toString()
+        val date = incidentDateInput.text.toString().trim()
+        val time = incidentTimeInput.text.toString().trim()
+        val location = crimeLocationInput.text.toString().trim()
+        val description = descriptionInput.text.toString().trim()
+
+        val newReport = CrimeReport(
+            reportId = reportId,
+            reportingOfficer = reportingOfficer,
+            station = station,
+            category = category,
+            level = level,
+            date = date,
+            time = time,
+            location = location,
+            description = description
+        )
+
+        reports.add(newReport)
+        reportCounter++
+
+        Toast.makeText(
+            this,
+            "Crime report successful.",
+            Toast.LENGTH_SHORT
+        ).show()
+
+        clearForm()
+        displayReports()
 
         reportFormSection.visibility = View.GONE
         reportListSection.visibility = View.VISIBLE
