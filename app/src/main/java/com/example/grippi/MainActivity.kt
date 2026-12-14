@@ -138,7 +138,7 @@ class MainActivity : AppCompatActivity() {
         reportListSection = findViewById(R.id.reportListSection)
         reportFormSection = findViewById(R.id.reportFormSection)
 
-        // add these thanks to chagpt it's crashing without it probably because its a bunch of empty variables that is somehow needed maybe i have no clue how this works i make games not mobile apps TuT
+        // add these, it's crashing without it probably because its a bunch of empty variables that is somehow needed maybe i have no clue how this works i make games not mobile apps TuT
         informationSection = findViewById(R.id.informationSection)
         classificationSection = findViewById(R.id.classificationSection)
         locationSection = findViewById(R.id.locationSection)
