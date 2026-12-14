@@ -63,10 +63,58 @@ class MainActivity : AppCompatActivity() {
     private var currentStep = 1
 
     // Temporary report storage since database is not allowed
-    private val reports = mutableListOf<CrimeReport>()
+    private val reports = mutableListOf(
+        CrimeReport(
+            reportId = "CR-DEMO-001",
+            reportingOfficer = "Officer Juan Dela Cruz",
+            station = "Sub-station 1",
+            category = "Theft",
+            level = "Consummated",
+            date = "2026-12-10",
+            time = "09:30",
+            location = "Meycauayan City, Bulacan",
+            description = "A reported theft involving a missing mobile phone inside a residential area."
+        ),
+
+        CrimeReport(
+            reportId = "CR-DEMO-002",
+            reportingOfficer = "Officer Maria Santos",
+            station = "Sub-station 2",
+            category = "Robbery",
+            level = "Attempted",
+            date = "2026-12-11",
+            time = "14:45",
+            location = "Barangay Malhacan, Meycauayan",
+            description = "An attempted robbery was reported near a local commercial establishment."
+        ),
+
+        CrimeReport(
+            reportId = "CR-DEMO-003",
+            reportingOfficer = "Officer Pedro Reyes",
+            station = "Sub-station 3",
+            category = "Physical Injury",
+            level = "Consummated",
+            date = "2026-12-12",
+            time = "18:20",
+            location = "Barangay Calvario, Meycauayan",
+            description = "A physical injury incident was reported following an altercation."
+        ),
+
+        CrimeReport(
+            reportId = "CR-DEMO-004",
+            reportingOfficer = "Officer Ana Garcia",
+            station = "Sub-station 4",
+            category = "Carnapping",
+            level = "Frustrated",
+            date = "2026-12-13",
+            time = "21:15",
+            location = "Barangay Camalig, Meycauayan",
+            description = "A vehicle theft attempt was reported in a parking area."
+        )
+    ) //i added test data if you want to like get rid of it get rid of it lmao
 
     // Report ID Counter, this counts the number of the report made already (local)
-    private var reportCounter = 1
+    private var reportCounter = 5
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -89,6 +137,29 @@ class MainActivity : AppCompatActivity() {
         // Example for this task is this, to initialize the views
         reportListSection = findViewById(R.id.reportListSection)
         reportFormSection = findViewById(R.id.reportFormSection)
+
+        // add these thanks to chagpt it's crashing without it probably because its a bunch of empty variables that is somehow needed maybe i have no clue how this works i make games not mobile apps TuT
+        informationSection = findViewById(R.id.informationSection)
+        classificationSection = findViewById(R.id.classificationSection)
+        locationSection = findViewById(R.id.locationSection)
+
+        reportingOfficerInput = findViewById(R.id.reportingOfficerInput)
+        stationSpinner = findViewById(R.id.stationSpinner)
+        incidentDateInput = findViewById(R.id.incidentDateInput)
+        incidentTimeInput = findViewById(R.id.incidentTimeInput)
+        incidentLevelSpinner = findViewById(R.id.incidentLevelSpinner)
+        descriptionInput = findViewById(R.id.descriptionInput)
+
+        crimeCategorySpinner = findViewById(R.id.crimeCategorySpinner)
+        crimeLocationInput = findViewById(R.id.crimeLocationInput)
+
+        addReportButton = findViewById(R.id.addReportButton)
+        backButton = findViewById(R.id.backButton)
+        nextButton = findViewById(R.id.nextButton)
+        exitFormButton = findViewById(R.id.exitFormButton)
+
+        stepIndicator = findViewById(R.id.stepIndicator)
+        reportContainer = findViewById(R.id.reportContainer)
     }
 
     // The initializeDropdown has already been implemented for the form
@@ -375,12 +446,80 @@ class MainActivity : AppCompatActivity() {
         reportContainer.removeAllViews()
 
         for (report in reports) {
-            // goodluck HAHAHAHAHAH
+            val card = LinearLayout(this).apply { // just a card with a bunch of text inside since we have layouts i dont think we ne- never mind i was about to say we dont ened to worry about mobile view and i realize this is a mobile app bruh
+                orientation = LinearLayout.VERTICAL
+                setPadding(dp(16), dp(16), dp(16), dp(16))
+
+                background = android.graphics.drawable.GradientDrawable().apply {
+                    setColor(Color.parseColor("#1E293B"))
+                    cornerRadius = dp(16).toFloat()
+                }
+            }
+
+            val cardParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+                setMargins(0, 0, 0, dp(12))
+            }
+
+            val idText = TextView(this).apply {
+                text = "Report ID: ${report.reportId}"
+                textSize = 18f
+                setTextColor(Color.WHITE)
+            }
+
+            val dateText = TextView(this).apply {
+                text = "Incident Date: ${report.date}"
+                textSize = 14f
+                setTextColor(Color.parseColor("#CBD5E1"))
+            }
+
+            val timeText = TextView(this).apply {
+                text = "Incident Time: ${report.time}"
+                textSize = 14f
+                setTextColor(Color.parseColor("#94A3B8"))
+            }
+
+            val details = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                visibility = View.GONE
+            }
+
+            val detailsText = TextView(this).apply {
+                text = """
+                    Reporting Officer: ${report.reportingOfficer}
+                    Station: ${report.station}
+                    Crime Category: ${report.category}
+                    Crime Level: ${report.level}
+                    Location: ${report.location}
+                    Description: ${report.description}
+                """.trimIndent()
+
+                textSize = 14f
+                setTextColor(Color.parseColor("#CBD5E1"))
+                setPadding(0, dp(12), 0, 0)
+            }
+
+            details.addView(detailsText)
+
+            card.addView(idText)
+            card.addView(dateText)
+            card.addView(timeText)
+            card.addView(details)
+
+            card.setOnClickListener {
+                details.visibility =
+                    if (details.visibility == View.GONE) {
+                        View.VISIBLE
+                    } else {
+                        View.GONE
+                    }
+            }
+
+            reportContainer.addView(card, cardParams)
         }
     }
 
 
-    // Convert dp values into pixels, for extra info for your Raf, this converts dp into pixels so you can use this for consistent styling too
+    // Convert dp values into pixels, for extra info for your Raf, this converts dp into pixels so you can use this for consistent styling too //thanks gng
     private fun dp(value: Int): Int {
         return (value * resources.displayMetrics.density).toInt()
     }
