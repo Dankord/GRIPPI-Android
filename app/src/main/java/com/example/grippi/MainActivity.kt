@@ -27,7 +27,7 @@ data class CrimeReport(
 )
 
 class MainActivity : AppCompatActivity() {
-
+//    TASK 4: Create the connection between XML file and the main (Tang)
     // Main sections
     private lateinit var reportListSection: LinearLayout
     private lateinit var reportFormSection: LinearLayout
@@ -554,7 +554,7 @@ class MainActivity : AppCompatActivity() {
     }
 
 
-    // Clear form inputs after submission, pa review nito Cay paano mo iimplement sa code, this is just a way to clear the sections
+    // Clear form inputs after submission, pa review nito Cay gawa ni Tang, paano mo iimplement sa code, this is just a way to clear the sections
     private fun clearForm() {
         // Keep the  reporting officer for the sample
         incidentDateInput.text.clear()
